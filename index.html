@@ -53,6 +53,7 @@ main{padding-block:14px 40px}
 #own{grid-area:own}
 #ask{width:100%;height:52px;margin-top:8px;padding:0 14px;border:2px solid var(--ink);border-radius:9px;background:light-dark(#fff,#000);font-size:18px;cursor:text}
 #ask:focus{border-color:var(--hot);outline:0}#ask::placeholder{color:var(--soft);font-size:16px}
+#mini{display:none;margin:8px 0 0;font-size:26px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}#mini small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
 .tip{margin:8px 0 6px;font-size:14px;color:var(--soft)}
 #chips{display:flex;flex-wrap:wrap;gap:6px}
 #chips button{min-height:36px;padding:4px 12px;border-radius:18px;background:var(--key2);font-size:14px}
@@ -88,7 +89,7 @@ section.card{background:var(--key);border-radius:12px;padding:18px}
 #toast button{min-height:44px;background:none;text-decoration:underline}
 @media(pointer:coarse){#kbd{display:block}}
 #keys{display:flex;flex-direction:column;gap:8px}.pad{order:-1}.pad button{min-height:46px}.opts,.sci{margin:0}
-@media(max-width:619px){#units button{min-height:42px}}
+@media(max-width:619px){#mini:not(:empty){display:block}#units button{min-height:42px}}
 @media(min-width:620px){
 #calc{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:14px 28px;grid-template-areas:"keys own" "keys units" "keys hist"}
 #list{max-height:300px;overflow-y:auto}}
@@ -108,7 +109,7 @@ section.card{background:var(--key);border-radius:12px;padding:18px}
 </div></header>
 <main class="wrap">
 <div id="calc">
-<div id="own"><label for="ask"><h2>Type it in your own words</h2></label><input id="ask" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="For example: 50% increase on 100"><p class="tip">Or tap one, then change the words or numbers:</p><div id="chips"></div></div>
+<div id="own"><label for="ask"><h2>Type it in your own words</h2></label><input id="ask" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="For example: 50% increase on 100"><p id="mini" aria-hidden="true"></p><p class="tip">Or tap one, then change the words or numbers:</p><div id="chips"></div></div>
 <div id="units"></div>
 <div id="keys">
 <div class="opts"><button id="scib">Scientific</button><button id="decb"></button></div>
@@ -291,6 +292,7 @@ function render(force){
   else{R.textContent=e.trim()?'–':'0';last=null}
   const v=last?last.v:0,pc=last?.kind==='pct';
   $('words').textContent=!last?(force?'':err):pc?(last.change?(v>0?'Increase':v<0?'Decrease':'No change'):''):last.how?`${last.how.p} of ${fmt(last.how.b)} is ${fmt(last.how.n)}, ${last.how.g>0?'added':'taken off'}`:words(v);
+  $('mini').innerHTML=e.trim()?(last?'= '+esc(R.textContent):'')+`<small>${esc($('words').textContent)}</small>`:'';
   const a=Math.abs(v);$('ptr').style.left=(pc||a<1?0:Math.min(10,Math.log10(a))*10)+'%';
   $('units').innerHTML=[['Thousand',1e3],['Lakh',1e5],['Crore',1e7],['Million',1e6],['Billion',1e9],['Per month',12]]
     .map(([n,u])=>`<button data-u="${u}" aria-pressed="${S.view===u}" class="${S.view===u?'on':''}"><span>${n}</span><b>${pc||!last?'–':u===12?fmt(v/12):small(v/u)}</b></button>`).join('');
