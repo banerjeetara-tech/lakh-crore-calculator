@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lakh crore calculator</title>
+<meta name="claude:search" content="A calculator for Indian numbers. Type or tap sums such as 18% of 2.5 lakh or 1.2 cr / 12 and see the answer in thousand, lakh, crore, million and in words. Also has percentage, salary hike, GST, discount, EMI, SIP and growth calculators, scientific keys and history. Black readout with an orange pointer on a number scale.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111214">
+<link rel="icon" href="logo-192.png">
+<link rel="apple-touch-icon" href="logo-phone.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#f1f2f3);--soft:light-dark(#54575d,#a5a9b0);
+--key:light-dark(#fff,#26282c);--key2:light-dark(#d3d6da,#33363b);--line:light-dark(#c6c9ce,#3a3d42);
+--band:light-dark(#111214,#000);--hot:#ff4f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{max-width:1120px;margin:auto;padding-inline:16px}
+header{background:var(--band);color:#fff}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+nav{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;min-height:48px;padding:0;background:none;color:#b4b7bd;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:#fff;border-color:var(--hot)}
+nav button:focus-visible{outline-offset:-3px}
+#read{padding-block:8px 14px}
+.exprow{display:flex;gap:8px;align-items:center}
+#expr{flex:1;height:48px;padding:0;background:none;border:0;color:#d5d7db;font-size:20px;text-align:right;outline:0;caret-color:var(--hot)}
+#expr::placeholder{color:#8b8f96}
+#kbd{display:none;min-height:44px;padding:0 12px;border-radius:8px;background:#2a2c30;color:#fff;font-size:14px}
+#res{display:block;width:100%;padding:0;background:none;color:#fff;text-align:right;font-weight:500;line-height:1.1;font-size:clamp(34px,7vw,68px);letter-spacing:-.02em;overflow-wrap:anywhere}
+#res.err{font-size:20px;line-height:1.4;letter-spacing:0;color:#ff9a6b}
+#words{min-height:24px;margin:4px 0 8px;text-align:right;color:#b4b7bd;font-size:15px}
+#scale{position:relative;height:66px;margin-inline:4px;font-size:13px;color:#b4b7bd}
+#scale svg{position:absolute;top:22px;width:100%;height:20px;overflow:visible}
+#scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#scale span:last-of-type{transform:translateX(-100%)}
+#ptr{position:absolute;top:18px;width:4px;height:28px;margin-left:-2px;background:var(--hot);border-radius:2px;transition:left .25s}
+main{padding-block:14px 40px}
+#calc{display:grid;gap:14px;grid-template-areas:"units" "keys" "hist"}
+#units{grid-area:units;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 20px}
+#units button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:8px;min-height:44px;padding:2px 0;background:none;border-bottom:1px solid var(--line);text-align:left}
+#units span{color:var(--soft);font-size:14px}#units b{font-weight:600;overflow-wrap:anywhere}
+#units .on b{background:var(--hot);color:#111;padding:0 8px;border-radius:5px}
+#keys{grid-area:keys}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.opts button,.small{min-height:44px;padding:0 14px;border-radius:8px;background:none;border:1px solid var(--line);font-size:14px}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pad,.sci{display:grid;gap:7px}
+.pad{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sci{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:7px}
+.pad button,.sci button{border-radius:9px;background:var(--key);min-height:50px;padding:0;font-size:21px;font-weight:500}
+.sci button{min-height:44px;font-size:15px;background:var(--key2)}
+.pad .u{font-size:16px;background:var(--ink);color:var(--bg)}
+.pad .o{background:var(--key2)}
+.pad .eq{background:var(--hot);color:#111}
+.pad button:active,.sci button:active{filter:brightness(.85)}
+#hist{grid-area:hist}
+h2{font-size:20px;line-height:1.2;font-weight:600;margin:0}
+.hh{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+#list button{display:block;width:100%;min-height:44px;padding:8px 0;background:none;border-bottom:1px solid var(--line);text-align:right;overflow-wrap:anywhere}
+#list small{display:block;font-size:14px;color:var(--soft)}#list b{font-weight:600}
+#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+section.card{background:var(--key);border-radius:12px;padding:18px}
+.card label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:center;margin-top:10px;font-size:15px}
+.card input{height:44px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:right}
+.out{margin-top:14px}
+.out button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:12px;width:100%;min-height:44px;padding:8px 0;background:none;border-top:1px solid var(--line);text-align:left}
+.out span{font-size:15px;color:var(--soft)}.out b{font-weight:600;margin-left:auto;text-align:right}
+.out button:first-child b{font-size:24px;line-height:1.2}
+.out small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+.note{color:var(--soft);font-size:14px;margin:0 0 14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;max-width:92vw;padding:10px 18px;border-radius:9px;background:var(--ink);color:var(--bg)}
+#toast button{min-height:44px;background:none;text-decoration:underline}
+@media(pointer:coarse){#kbd{display:block}}
+@media(max-width:759px){#keys{display:flex;flex-direction:column;gap:8px}.pad{order:-1}.pad button{min-height:46px}.opts,.sci{margin:0}#units button{min-height:40px}}
+@media(min-width:760px){
+#calc{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px 32px;grid-template-areas:"keys units" "keys hist"}
+#units{grid-template-columns:minmax(0,1fr)}#list{max-height:300px;overflow-y:auto}}
+@media(prefers-reduced-motion:reduce){#ptr{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Lakh crore calculator</h1>
+<nav role="tablist" id="tabs"></nav>
+<div id="read">
+<div class="exprow"><button id="kbd">Type words</button><input id="expr" aria-label="Your sum" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Try 18% of 2.5 lakh"></div>
+<button id="res" aria-live="polite" title="Copy the answer"></button>
+<p id="words"></p>
+<div id="scale" aria-hidden="true"></div>
+</div>
+</div></header>
+<main class="wrap">
+<div id="calc">
+<div id="units"></div>
+<div id="keys">
+<div class="opts"><button id="scib">Scientific</button><button id="decb"></button></div>
+<div class="sci" id="sci"></div><div class="pad" id="pad"></div>
+</div>
+<div id="hist"><div class="hh"><h2 id="hh">History</h2><button class="small" id="clr">Clear</button></div><div id="list"></div></div>
+</div>
+<div id="toolbox" hidden><p class="note">Sample figures. Type your own; amounts can be written as 12.5 lakh, 1.2 cr or 45k. Tap an answer to copy it.</p><div id="tools"></div></div>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+/* ---------- the maths: a small parser, no eval ---------- */
+const UNITS={};
+[['k thousand thousands hazar hazaar th',1e3],['l lakh lakhs lac lacs lk',1e5],['cr crore crores crs karod',1e7],
+ ['m mn million millions',1e6],['b bn billion billions',1e9],['hundred hundreds',100]]
+ .forEach(([w,v])=>w.split(' ').forEach(x=>UNITS[x]=v));
+const WORDOP={x:'*',times:'*',into:'*',by:'/',plus:'+',minus:'-',of:'of'};
+const clean=v=>Number(v.toPrecision(15));
+function evaluate(src,env={}){
+  const deg=env.deg!==false,bad=m=>{throw new Error(m)};
+  const s=src.toLowerCase().replace(/₹|\brs\b\.?|\binr\b/g,' ').replace(/per\s?cent(age)?/g,'%').replace(/log10/g,'log').replace(/=+\s*$/,'').trim();
+  if(!s)bad('Type a sum');
+  let m;
+  const sub=t=>evaluate(t,env).v,pct=(a,b)=>{if(!b)bad('Cannot take a % of zero');return{v:clean(a/b*100),kind:'pct'}};
+  if(m=s.match(/^(.+?)\s+(?:is|as)\s+(?:what\s*|a\s*)?%\s*of\s+(.+)$/))return pct(sub(m[1]),sub(m[2]));
+  if(m=s.match(/^what\s*%\s*of\s+(.+?)\s+is\s+(.+)$/))return pct(sub(m[2]),sub(m[1]));
+  if(m=s.match(/^(?:from\s+)?(.+?)\s+to\s+(.+)$/)){const a=sub(m[1]);return{...pct(sub(m[2])-a,Math.abs(a)),change:true}}
+  if((m=s.match(/^(.+?)\s+in\s+([a-z]+)$/))&&UNITS[m[2]])return{v:sub(m[1]),unit:UNITS[m[2]]};
+  const T=[];
+  const re=/\s*(?:((?:\d[\d,]*\.?\d*|\.\d+)(?:e[+-]?\d+)?)|([a-z]+)|(\*\*|[-+*/^%!()×÷−√π]))/y;
+  while(re.lastIndex<s.length){
+    const at=re.lastIndex,t=re.exec(s);
+    if(!t){if(!s.slice(at).trim())break;bad('I don’t understand “'+s.slice(at).trim()[0]+'”')}
+    if(t[1])T.push({n:Number(t[1].replace(/,/g,''))});
+    else if(t[2]){if(t[2]==='and')continue;T.push(WORDOP[t[2]]?{o:WORDOP[t[2]]}:{w:t[2]})}
+    else T.push({'×':{o:'*'},'÷':{o:'/'},'−':{o:'-'},'**':{o:'^'},'√':{w:'sqrt'},'π':{w:'pi'}}[t[3]]||{o:t[3]});
+  }
+  let i=0;
+  const is=o=>T[i]?.o===o,eat=o=>is(o)&&++i,unit=()=>T[i]?.w&&UNITS[T[i].w];
+  const R=Math.PI/180,toR=x=>deg?x*R:x,frR=x=>deg?x/R:x,tidy=x=>Math.abs(x)<1e-15?0:clean(x);
+  const F={sqrt:x=>x<0?bad('No square root of a negative number'):Math.sqrt(x),cbrt:Math.cbrt,abs:Math.abs,round:Math.round,floor:Math.floor,ceil:Math.ceil,exp:Math.exp,
+    ln:x=>x>0?Math.log(x):bad('Log needs a number above zero'),log:x=>x>0?Math.log10(x):bad('Log needs a number above zero'),
+    sin:x=>tidy(Math.sin(toR(x))),cos:x=>tidy(Math.cos(toR(x))),tan:x=>Math.abs(Math.cos(toR(x)))<1e-15?bad('tan has no value here'):tidy(Math.tan(toR(x))),
+    asin:x=>frR(Math.asin(x)),acos:x=>frR(Math.acos(x)),atan:x=>frR(Math.atan(x))};
+  function sum(){let l=term();
+    while(is('+')||is('-')){const g=T[i++].o==='+'?1:-1,r=term();
+      l=r.p&&!l.p?{v:l.v*(1+g*r.v)}:{v:l.v+g*r.v,p:l.p&&r.p}}
+    return l}
+  function term(){let l=ofs();
+    for(;;){
+      if(eat('*'))l={v:l.v*ofs().v};
+      else if(eat('/')){const r=ofs().v;if(!r)bad('Cannot divide by zero');l={v:l.v/r}}
+      else if(is('(')||T[i]?.w)l={v:l.v*ofs().v};
+      else return l}}
+  function ofs(){const l=neg();return eat('of')?{v:l.v*ofs().v}:l}
+  function neg(){if(eat('-')){const r=neg();return{v:-r.v,p:r.p}}if(eat('+'))return neg();return pow()}
+  function pow(){const l=post();return eat('^')?{v:Math.pow(l.v,neg().v)}:l}
+  function post(){let l=prim();
+    for(;;){
+      if(eat('%'))l={v:l.v/100,p:true};
+      else if(eat('!')){const n=l.v;if(n<0||n>170||n%1)bad('Factorial needs a whole number from 0 to 170');let f=1;for(let k=2;k<=n;k++)f*=k;l={v:f}}
+      else if(unit()){l={v:l.v*unit()};i++}
+      else return l}}
+  function prim(){const t=T[i++];
+    if(!t)bad('The sum is not finished');
+    if(t.n!==undefined){
+      if(Number.isNaN(t.n))bad('Check the number');
+      let v=t.n,last=unit();if(!last)return{v};
+      i++;v*=last;while(unit()){v*=unit();last*=unit();i++}
+      while(T[i]?.n!==undefined){ /* 2 crore 35 lakh 500 */
+        let q=T[i].n,u=1;i++;while(unit()){u*=unit();i++}
+        if(u>=last)bad('Something is missing between two numbers');
+        v+=q*u;last=u;if(u===1)break}
+      return{v}}
+    if(t.o==='('){const r=sum();if(!eat(')')&&i<T.length)bad('Check the brackets');return r}
+    if(t.w){
+      if(t.w==='pi')return{v:Math.PI};if(t.w==='e')return{v:Math.E};if(t.w==='ans')return{v:env.ans||0};
+      if(F[t.w]){let a;if(eat('(')){a=sum();if(!eat(')')&&i<T.length)bad('Check the brackets')}else a=neg();return{v:F[t.w](a.v)}}
+      bad('I don’t know the word “'+t.w+'”')}
+    bad('Check the sum near “'+t.o+'”')}
+  const r=sum();
+  if(i<T.length)bad(T[i].n!==undefined?'Something is missing between two numbers':'Check the sum near “'+(T[i].o||T[i].w)+'”');
+  if(!Number.isFinite(r.v))bad('That answer is too large or has no value');
+  return{v:clean(r.v)};
+}
+function words(v){
+  const A='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),
+    B='0 0 twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+  const w=n=>{const o=[];
+    if(n>=1e7){o.push(w(Math.floor(n/1e7)),'crore');n%=1e7}
+    if(n>=1e5){o.push(w(Math.floor(n/1e5)),'lakh');n%=1e5}
+    if(n>=1e3){o.push(w(Math.floor(n/1e3)),'thousand');n%=1e3}
+    if(n>=100){o.push(A[Math.floor(n/100)],'hundred');n%=100}
+    if(n>=20){o.push(B[Math.floor(n/10)]+(n%10?'-'+A[n%10]:''));n=0}
+    if(n||!o.length)o.push(A[n]);return o.join(' ')};
+  const a=Math.abs(v);if(a>=1e15||(a&&a<.005))return'';
+  const[x,d]=a.toFixed(2).split('.'),f=d.replace(/0+$/,'');
+  const t=(v<0?'minus ':'')+w(+x)+(f?' point '+[...f].map(c=>A[c]).join(' '):'');
+  return t[0].toUpperCase()+t.slice(1);
+}
+{
+/* ---------- app ---------- */
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='lakh-crore-calc-1';
+const S={expr:'18% of 2.5 lakh',done:false,hist:[],full:false,deg:true,sci:innerWidth>=760,mem:0,ans:0,tab:'calc',f:{}};
+const EX=['85000 + 18%','45 is what % of 60','1.2 cr / 12','from 8 lakh to 9.2 lakh','2 crore 35 lakh in lakh','sqrt(144) + 2^5'];
+let last=null;
+const nf=(v,d)=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:d}).format(v);
+function fmt(v){const a=Math.abs(v);
+  if(a>=1e18||(a&&a<1e-9))return v.toExponential(6).replace(/\.?0+e/,'e');
+  if(S.full)return nf(v,Math.max(0,Math.min(12,15-Math.ceil(Math.log10(a+1)))));
+  if(a&&a<1)return new Intl.NumberFormat('en-IN',{maximumSignificantDigits:4}).format(v);
+  return nf(v,2)}
+const show=r=>r.kind==='pct'?fmt(r.v)+'%':r.unit?small(r.v/r.unit)+' '+NAME[r.unit]:fmt(r.v);
+const NAME={1e3:'thousand',1e5:'lakh',1e7:'crore',1e6:'million',1e9:'billion',100:'hundred'};
+const small=v=>{const a=Math.abs(v);return a>=1e15?v.toExponential(4):a&&a<.01?new Intl.NumberFormat('en-IN',{maximumSignificantDigits:3}).format(v):nf(v,4)};
+const run=t=>evaluate(t,{ans:S.ans,deg:S.deg});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+let tt;
+function toast(msg,undo){const t=$('toast');t.textContent=msg;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();t.hidden=true};t.append(b)}
+  t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?6000:1800)}
+async function copy(v){const t=String(clean(v));try{await navigator.clipboard.writeText(t);toast('Copied '+t)}catch{toast('Could not copy. The number is '+t)}}
+
+/* scale from 1 to 1,000 crore, each big step is ten times */
+{let p='';for(let d=0;d<10;d++)for(let k=1;k<10;k++){const x=(d+Math.log10(k))*100;p+=`M${x} ${k>1?12:0}V20`}
+$('scale').innerHTML=[['Thousand',3],['Lakh',5],['Crore',7],['100 cr',9]].map(([n,d])=>`<span style="left:${d*10}%;top:0">${n}</span>`).join('')
+ +[['1',0.15],['Million',6],['Billion',9]].map(([n,d])=>`<span style="left:${d*10}%;top:46px">${n}</span>`).join('')
+ +`<svg viewBox="0 0 1000 20" preserveAspectRatio="none"><path d="${p}M1000 0V20" stroke="#b4b7bd" vector-effect="non-scaling-stroke"/></svg><i id="ptr"></i>`}
+
+function render(force){
+  const e=$('expr').value;S.expr=e;let r=null,err='';
+  if(e.trim()){try{r=run(e)}catch(x){err=x.message;
+    if(!force)try{r=run(e.replace(/(?:[-+*/^×÷−(√\s]|\bof\b)+$/,''))}catch{}}}
+  const R=$('res');R.className='';
+  if(r){last=r;R.textContent=show(r)}
+  else if(force&&err){R.className='err';R.textContent=err;last=null}
+  else if(!e.trim()){R.textContent='0';last=null}
+  else{R.textContent='…';last=null}
+  const v=last?last.v:0,pc=last?.kind==='pct';
+  $('words').textContent=!last?'':pc?(last.change?(v>0?'Increase':v<0?'Decrease':'No change'):''):words(v);
+  const a=Math.abs(v);$('ptr').style.left=(pc||a<1?0:Math.min(10,Math.log10(a))*10)+'%';
+  $('units').innerHTML=[['Thousand',1e3],['Lakh',1e5],['Crore',1e7],['Million',1e6],['Billion',1e9],['Per month',12]]
+    .map(([n,u])=>`<button data-c="${pc?'':v/u}" class="${last?.unit===u?'on':''}"><span>${n}</span><b>${pc||!last?'–':u===12?fmt(v/12):small(v/u)}</b></button>`).join('');
+  save();return err}
+function setExpr(t,c=t.length){const x=$('expr');x.value=t;x.setSelectionRange(c,c);x.scrollLeft=1e6;render()}
+function carry(ch){ /* after = : an operator continues from the answer, anything else starts fresh */
+  if(!S.done)return;S.done=false;
+  setExpr(/^[-+*/^%!×÷−]/.test(ch)||UNITS[ch.trim()]?String(S.ans):'')}
+function put(t){carry(t);const x=$('expr'),a=x.selectionStart,b=x.selectionEnd;
+  setExpr(x.value.slice(0,a)+t+x.value.slice(b),a+t.length)}
+function equals(){if(!$('expr').value.trim())return;if(render(true)||!last)return;
+  const h={e:S.expr.trim(),r:show(last)};S.ans=last.v;S.done=true;
+  if(S.hist[0]?.e!==h.e||S.hist[0]?.r!==h.r)S.hist.unshift(h);S.hist.length=Math.min(S.hist.length,100);hist();save()}
+function hist(){const n=S.hist.length;$('hh').textContent=n?'History':'Examples to tap';$('clr').hidden=!n;
+  $('list').innerHTML=n?S.hist.map((h,i)=>`<button data-i="${i}"><small>${esc(h.e)}</small><b>${esc(h.r)}</b></button>`).join('')
+    :EX.map((e,i)=>`<button data-x="${i}">${esc(e)}</button>`).join('')}
+const ACT={AC(){S.done=false;setExpr('')},
+  '⌫'(){S.done=false;const x=$('expr'),a=x.selectionStart,b=x.selectionEnd;if(a!==b)return setExpr(x.value.slice(0,a)+x.value.slice(b),a);
+    const h=x.value.slice(0,a).replace(/(?: ?[a-z]+[ (]*|.)$/i,'');setExpr(h+x.value.slice(a),h.length)},
+  '( )'(){const x=$('expr'),h=S.done?'':x.value.slice(0,x.selectionStart),o=h.split('(').length-h.split(')').length;put(o<1||/[-+*/^×÷−(]\s*$/.test(h)?'(':')')},
+  '='(){equals()},'x²'(){put('^2')},'xʸ'(){put('^')},'n!'(){put('!')},'1/x'(){put('1/(')},
+  'M+'(){if(last){S.mem=clean(S.mem+last.v);save();toast('Memory is '+fmt(S.mem))}},MR(){put(S.mem<0?`(${S.mem})`:String(S.mem))},MC(){S.mem=0;save();toast('Memory cleared')},
+  Deg(){S.deg=!S.deg;opts();render()}};
+const INS={'√':'√(','³√':'cbrt(',Ans:'ans',Thousand:' thousand ',Lakh:' lakh ',Crore:' crore ','π':'π',e:'e','×':'×','÷':'÷','−':'−'};
+for(const f of['sin','cos','tan','ln','log'])INS[f]=f+'(';
+const LAB={'⌫':'Delete','( )':'Brackets','M+':'Add to memory',MR:'Recall memory',MC:'Clear memory',AC:'Clear','xʸ':'Power',Deg:'Switch degrees or radians'};
+const key=(k,c='')=>`<button data-k="${k}" class="${c}"${LAB[k]?` aria-label="${LAB[k]}"`:''}>${k}</button>`;
+$('sci').innerHTML='sin cos tan √ x² xʸ ln log n! π e 1/x Deg ³√ Ans M+ MR MC'.split(' ').map(k=>key(k)).join('');
+$('pad').innerHTML=[['Thousand','u'],['Lakh','u'],['Crore','u'],['⌫','o'],['AC','o'],['( )','o'],['%','o'],['÷','o'],['7'],['8'],['9'],['×','o'],['4'],['5'],['6'],['−','o'],['1'],['2'],['3'],['+','o'],['00'],['0'],['.'],['=','eq']].map(a=>key(...a)).join('');
+$('keys').addEventListener('pointerdown',e=>{if(e.target.dataset.k)e.preventDefault()});
+$('keys').addEventListener('mousedown',e=>{if(e.target.dataset.k)e.preventDefault()});
+$('keys').addEventListener('click',e=>{const k=e.target.dataset.k;if(k)ACT[k]?ACT[k]():put(INS[k]||k)});
+function opts(){$('sci').hidden=!S.sci;$('scib').setAttribute('aria-pressed',S.sci);$('decb').textContent=S.full?'Showing all decimals':'Showing 2 decimals';
+  document.querySelector('[data-k=Deg]').textContent=S.deg?'Deg':'Rad'}
+$('scib').onclick=()=>{S.sci=!S.sci;opts();save()};
+$('decb').onclick=()=>{S.full=!S.full;opts();render();tools()};
+const X=$('expr'),coarse=matchMedia('(pointer:coarse)').matches;
+if(coarse)X.inputMode='none';
+$('kbd').onclick=()=>{const t=X.inputMode==='none';X.inputMode=t?'text':'none';$('kbd').textContent=t?'Use keypad':'Type words';X.blur();if(t)X.focus()};
+X.addEventListener('beforeinput',e=>{if(!S.done)return;if(e.data)carry(e.data);else S.done=false});
+X.addEventListener('pointerdown',()=>S.done=false);
+X.addEventListener('input',()=>render());
+document.addEventListener('keydown',e=>{if(S.tab!=='calc'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const on=document.activeElement;
+  if(e.key==='Escape'){ACT.AC();X.focus()}
+  else if((e.key==='Enter'||e.key==='=')&&(on===X||on===document.body)){e.preventDefault();equals()}
+  else if(on===X&&/^(Arrow|Home|End)/.test(e.key))S.done=false;
+  else if(on!==X&&(e.key.length===1&&e.key!==' '||e.key==='Backspace'))X.focus()});
+$('res').onclick=()=>last&&copy(last.v);
+$('units').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.c&&last)copy(+b.dataset.c)};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.done=false;setExpr(b.dataset.x?EX[b.dataset.x]:S.hist[b.dataset.i].e);scrollTo({top:0})};
+$('clr').onclick=()=>{const old=S.hist;S.hist=[];hist();save();toast('History cleared',()=>{S.hist=old.concat(S.hist);hist();save()})};
+
+/* ---------- ready-made calculators ---------- */
+const need=(c,m)=>{if(!c)throw new Error(m)};
+const TOOLS={pct:['Percentage',[
+ ['Find a percentage of an amount',[['Percent','18'],['Of amount','2.5 lakh']],(p,x)=>[['Answer',x*p/100],['Amount left',x-x*p/100]]],
+ ['One number as a % of another',[['This number','45'],['Out of','60']],(a,b)=>(need(b,'“Out of” cannot be zero'),[['Share',a/b*100,'%']])],
+ ['Percentage change',[['Old value','8 lakh'],['New value','9.2 lakh']],(a,b)=>(need(a,'Old value cannot be zero'),[['Change',(b-a)/Math.abs(a)*100,'%'],['Difference',b-a]])],
+ ['Add or take off a percentage',[['Amount','85000'],['Percent','12']],(x,p)=>[['Added',x*(1+p/100)],['Taken off',x*(1-p/100)],['The percentage itself',x*p/100]]],
+ ['Find the original amount',[['Final amount','1.18 lakh'],['Percent','18']],(x,p)=>(need(p>-100&&p<100,'Percent must be below 100'),[['Before it was added',x/(1+p/100)],['Before it was taken off',x/(1-p/100)]])]]],
+ pay:['Salary and GST',[
+ ['Salary increment',[['Current yearly CTC','12 lakh'],['Increment %','10']],(c,p)=>[['New yearly CTC',c*(1+p/100)],['New monthly',c*(1+p/100)/12],['Extra per year',c*p/100],['Extra per month',c*p/1200]]],
+ ['Pay for days worked',[['Monthly pay','60000'],['Days in month','30'],['Paid days','27']],(m,d,w)=>(need(d>0,'Days in month must be above zero'),need(w<=d&&w>=0,'Paid days must fit in the month'),[['Pay due',m*w/d],['Loss of pay',m*(d-w)/d],['Per day',m/d]])],
+ ['Add GST',[['Amount before GST','50000'],['GST %','18']],(x,g)=>[['Total with GST',x*(1+g/100)],['GST',x*g/100],['CGST and SGST, each',x*g/200]]],
+ ['Remove GST',[['Amount with GST','59000'],['GST %','18']],(x,g)=>(need(g>-100,'Check the GST %'),[['Amount before GST',x/(1+g/100)],['GST inside it',x-x/(1+g/100)]])],
+ ['Discount',[['Price','4999'],['Discount %','20'],['Extra discount %','5']],(x,a,b)=>{const y=x*(1-a/100)*(1-b/100);return[['You pay',y],['You save',x-y],['Real discount',(1-(1-a/100)*(1-b/100))*100,'%']]}]]],
+ fin:['Loan and growth',[
+ ['Loan EMI',[['Loan amount','30 lakh'],['Interest % a year','8.5'],['Years','20']],(p,r,y)=>{need(y>0,'Years must be above zero');need(r>=0,'Interest cannot be negative');const n=y*12,i=r/1200,e=i?p*i/(1-Math.pow(1+i,-n)):p/n;return[['Monthly EMI',e],['Total interest',e*n-p],['Total paid',e*n]]}],
+ ['Monthly SIP',[['Each month','10000'],['Return % a year','12'],['Years','10']],(m,r,y)=>{need(y>0,'Years must be above zero');const n=y*12,i=r/1200,v=i?m*(Math.pow(1+i,n)-1)/i*(1+i):m*n;return[['Value at the end',v],['You put in',m*n],['Growth',v-m*n]]}],
+ ['Lump sum growth',[['Amount','5 lakh'],['Growth % a year','7'],['Years','5']],(x,r,y)=>{const v=x*Math.pow(1+r/100,y);return[['Value at the end',v],['Growth',v-x]]}],
+ ['Yearly growth rate (CAGR)',[['Start value','40 lakh'],['End value','75 lakh'],['Years','4']],(a,b,y)=>(need(a>0&&b>0&&y>0,'All three must be above zero'),[['Growth a year',(Math.pow(b/a,1/y)-1)*100,'%'],['Total growth',(b/a-1)*100,'%']])]]]};
+const big=v=>{const a=Math.abs(v);return a>=1e7?small(+(v/1e7).toFixed(2))+' crore':a>=1e5?small(+(v/1e5).toFixed(2))+' lakh':''};
+function card(t,i){const[,fs,fn]=TOOLS[t][1][i],o=$(`o-${t}-${i}`);if(!o)return;
+  try{const v=fs.map(([l],j)=>{const s=$(`f-${t}-${i}-${j}`).value;need(s.trim(),'Fill in “'+l+'”');return run(l.includes('%')||l==='Percent'?s.replace(/%/g,''):s).v});
+    const r=fn(...v);need(r.every(x=>Number.isFinite(x[1])),'That answer is too large or has no value');
+    o.innerHTML=r.map(([l,x,p])=>`<button data-c="${+x.toPrecision(12)}"><span>${l}</span><b>${fmt(clean(+x.toPrecision(12)))}${p||''}${!p&&big(x)?`<small>${big(x)}</small>`:''}</b></button>`).join('')}
+  catch(e){o.innerHTML=`<p class="note">${esc(e.message)}</p>`}}
+function tools(){const t=S.tab;if(t==='calc')return;
+  $('tools').innerHTML=TOOLS[t][1].map(([h,fs],i)=>`<section class="card"><h2>${h}</h2>${fs.map(([l,d],j)=>{const id=`f-${t}-${i}-${j}`;return`<label for="${id}">${l}<input id="${id}" autocomplete="off" value="${esc(S.f[id]??d)}"></label>`}).join('')}<div class="out" id="o-${t}-${i}"></div></section>`).join('');
+  TOOLS[t][1].forEach((_,i)=>card(t,i))}
+$('tools').addEventListener('input',e=>{S.f[e.target.id]=e.target.value;const[,t,i]=e.target.id.split('-');card(t,i);save()});
+$('tools').addEventListener('focusin',e=>e.target.select?.());
+$('tools').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)copy(+(+b.dataset.c).toFixed(2))});
+function tab(){const c=S.tab==='calc';$('read').hidden=$('calc').hidden=!c;$('toolbox').hidden=c;
+  $('tabs').innerHTML=[['calc','Calculator'],...Object.entries(TOOLS).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button role="tab" data-t="${k}" aria-selected="${k===S.tab}">${n}</button>`).join('');
+  tools();if(c&&!coarse)X.focus()}
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){S.tab=t;tab();save();$('tabs').querySelector('[aria-selected=true]').scrollIntoView({inline:'nearest',block:'nearest'})}};
+
+function start(d){let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+  Object.assign(S,o,d&&d.f?d:{});if(S.tab!=='calc'&&!TOOLS[S.tab])S.tab='calc';if(!Array.isArray(S.hist))S.hist=[];
+  opts();hist();tab();const k=S.done;setExpr(S.expr);S.done=k}
+start();
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(d=>{if(d&&d.f)start(d)});
+}
+/* on a website, keep a copy on the device so the app opens without internet */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
